@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOGIN Authentication Architecture</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+    <aside class="login-panel">
+
+        <div class="brand">
+            <div class="brand-icon">AUTH</div>
+            <div>
+                <div class="brand-title">GTRS</div>
+                <div class="brand-subtitle">Authentication Engine</div>
+            </div>
+        </div>
+
+        <div class="login-title">Sign In</div>
+        <div class="login-description">Trigger a real authentication request and watch every internal step unfold on the right.</div>
+
+        <form id="loginForm">
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" value="admin" autocomplete="username" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" value="123456" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" id="loginButton" class="login-button">
+                <span id="loginButtonText">Run Authentication</span>
+            </button>
+        </form>
+
+        <div id="loginMessage" class="login-message"></div>
+
+        <div class="demo-login">
+            Demo credentials: <strong>admin</strong> / <strong>123456</strong>
+        </div>
+
+        <div class="legend">
+            <div class="legend-title">Reading the diagram</div>
+            <div class="legend-row"><span class="dot waiting"></span> Idle — not reached yet</div>
+            <div class="legend-row"><span class="dot active"></span> Processing right now</div>
+            <div class="legend-row"><span class="dot success"></span> Completed successfully</div>
+            <div class="legend-row"><span class="dot error"></span> Failed at this stage</div>
+        </div>
+
+    </aside>
+
+    <main class="architecture">
+
+        <header class="architecture-header">
+            <div>
+                <div class="header-badge"><span class="live-dot"></span>LIVE AUTHENTICATION ARCHITECTURE</div>
+                <h1>How Authentication Works — Step by Step</h1>
+            </div>
+            <div class="request-status">
+                <div class="status-label">REQUEST</div>
+                <div id="requestStatus">IDLE</div>
+            </div>
+        </header>
+
+        <section class="stepper" id="stepper">
+
+            <div class="stepper-line">
+                <div class="stepper-line-fill" id="stepperLineFill"></div>
+                <div class="stepper-packet" id="stepperPacket"></div>
+            </div>
+
+            <button class="step" id="nodeClient" data-stage="client" type="button">
+                <span class="step-icon">01</span>
+                <span class="step-label">Client</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+            <button class="step" id="nodeApi" data-stage="api" type="button">
+                <span class="step-icon">02</span>
+                <span class="step-label">API</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+            <button class="step" id="nodeDatabase" data-stage="database" type="button">
+                <span class="step-icon">03</span>
+                <span class="step-label">Database</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+            <button class="step" id="nodeAuthentication" data-stage="authentication" type="button">
+                <span class="step-icon">04</span>
+                <span class="step-label">Password Check</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+            <button class="step" id="nodeToken" data-stage="token" type="button">
+                <span class="step-icon">05</span>
+                <span class="step-label">Token</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+            <button class="step" id="nodeAccess" data-stage="access" type="button">
+                <span class="step-icon">06</span>
+                <span class="step-label">Access</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
+        </section>
+
+        <section class="deepdive" id="deepdive">
+
+            <div class="dd-briefing" id="ddBriefing">
+                <div class="brief-recap" id="briefRecap"></div>
+                <div class="brief-arrow">↓</div>
+                <div class="brief-preview">
+                    <div class="brief-preview-tag" id="briefTag"></div>
+                    <div class="brief-preview-title" id="briefTitle"></div>
+                    <div class="brief-preview-text" id="briefText"></div>
+                </div>
+                <div class="brief-loading">
+                    <span class="brief-dot"></span><span class="brief-dot"></span><span class="brief-dot"></span>
+                    starting…
+                </div>
+            </div>
+
+            <!-- IDLE -->
+            <div class="dd-view active" data-view="idle">
+                <div class="dd-idle">
+                    <div class="dd-idle-icon">⟡</div>
+                    <div class="dd-idle-title">Click "Run Authentication" to start</div>
+                    <div class="dd-idle-text">Each of the six stages above will light up in order. This panel always shows exactly what is happening inside the system at that moment — the real request, the real query, the real hash, the real token.</div>
+                </div>
+            </div>
+
+            <!-- 01 CLIENT -->
+            <div class="dd-view" data-view="client">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 01</span>
+                    <h2>The browser packages your credentials</h2>
+                    <p>Before anything is sent, the form data is collected and serialized into a JSON body. The password is masked on screen but travels as plain text inside the HTTPS-encrypted request body — encryption in transit, not storage.</p>
+                </div>
+                <div class="part-chips" id="partsClient">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Read form fields</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Build JSON body</div>
+                </div>
+                <div class="part-note" id="noteClient">Waiting to start…</div>
+                <div class="dd-body">
+                    <div class="code-block">
+                        <div class="code-block-head">payload.json</div>
+                        <pre id="clientPayload"></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 02 API -->
+            <div class="dd-view" data-view="api">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 02</span>
+                    <h2>Request travels to the API endpoint</h2>
+                    <p>A single HTTP POST carries the payload from client to server. Nothing is validated yet — the API layer's only job here is to receive and route the request into the login handler.</p>
+                </div>
+                <div class="part-chips" id="partsApi">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Construct request</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Transmit over HTTPS</div>
+                </div>
+                <div class="part-note" id="noteApi">Waiting to start…</div>
+                <div class="dd-body dd-body-split">
+                    <div class="http-panel">
+                        <div class="http-row"><span>Method</span><strong>POST</strong></div>
+                        <div class="http-row"><span>Path</span><strong>/api/auth/login</strong></div>
+                        <div class="http-row"><span>Content-Type</span><strong>application/json</strong></div>
+                        <div class="http-row"><span>Handler</span><strong>login()</strong></div>
+                    </div>
+                    <div class="wire-anim">
+                        <div class="wire-node">CLIENT</div>
+                        <div class="wire-track"><div class="wire-dot"></div></div>
+                        <div class="wire-node">SERVER</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 03 DATABASE -->
+            <div class="dd-view" data-view="database">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 03</span>
+                    <h2>Server looks the username up in the database</h2>
+                    <p>The API runs one query against the <code>users</code> table, filtering by username only. Notice the password is never part of this query — it is checked separately, after the row is found.</p>
+                </div>
+                <div class="part-chips" id="partsDatabase">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Build the query</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Scan the table</div>
+                    <div class="part-chip" data-p="2"><span class="part-num">3</span>Read the result</div>
+                </div>
+                <div class="part-note" id="noteDatabase">Waiting to start…</div>
+                <div class="dd-body dd-body-split">
+                    <div class="code-block">
+                        <div class="code-block-head">SQL</div>
+                        <pre id="sqlQuery">SELECT id, username, password_hash, full_name, is_active
+FROM users
+WHERE username = ?</pre>
+                    </div>
+                    <div class="table-scan">
+                        <div class="table-scan-head">
+                            <span>id</span><span>username</span><span>is_active</span>
+                        </div>
+                        <div class="table-scan-row" id="scanRowAdmin"><span>1</span><span>admin</span><span>1</span></div>
+                        <div class="table-scan-row"><span>2</span><span>procurement_lead</span><span>1</span></div>
+                        <div class="table-scan-row"><span>3</span><span>disabled_user</span><span>0</span></div>
+                    </div>
+                </div>
+                <div class="dd-result" id="dbDeepResult"></div>
+            </div>
+
+            <!-- 04 AUTH -->
+            <div class="dd-view" data-view="authentication">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 04</span>
+                    <h2>The submitted password is hashed and compared</h2>
+                    <p>Your typed password is run through SHA-256 to produce a fixed-length hash. That hash is compared byte-for-byte with the hash stored in the database — the plain password itself is never stored or compared directly.</p>
+                </div>
+                <div class="part-chips" id="partsAuth">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Hash typed password</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Read stored hash</div>
+                    <div class="part-chip" data-p="2"><span class="part-num">3</span>Compare byte-for-byte</div>
+                </div>
+                <div class="part-note" id="noteAuth">Waiting to start…</div>
+                <div class="dd-body">
+                    <div class="hash-compare">
+                        <div class="hash-row">
+                            <span class="hash-label">Typed password → SHA-256</span>
+                            <span class="hash-value" id="hashSupplied">— — — — — — — —</span>
+                        </div>
+                        <div class="hash-vs">VS</div>
+                        <div class="hash-row">
+                            <span class="hash-label">Stored hash (database)</span>
+                            <span class="hash-value" id="hashStored">— — — — — — — —</span>
+                        </div>
+                    </div>
+                    <div class="dd-result" id="authDeepResult"></div>
+                </div>
+            </div>
+
+            <!-- 05 TOKEN -->
+            <div class="dd-view" data-view="token">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 05</span>
+                    <h2>A random session token is generated</h2>
+                    <p>Once the password matches, the server generates 48 cryptographically random bytes and encodes them as a URL-safe token. This token — not the password — is what proves identity on every future request.</p>
+                </div>
+                <div class="part-chips" id="partsToken">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Generate entropy</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Encode as text</div>
+                    <div class="part-chip" data-p="2"><span class="part-num">3</span>Issue the token</div>
+                </div>
+                <div class="part-note" id="noteToken">Waiting to start…</div>
+                <div class="dd-body">
+                    <div class="entropy-grid" id="entropyGrid"></div>
+                    <div class="code-block">
+                        <div class="code-block-head">Issued token</div>
+                        <pre id="tokenDeepValue">generating…</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 06 ACCESS -->
+            <div class="dd-view" data-view="access">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 06</span>
+                    <h2 id="accessTitle">Access granted</h2>
+                    <p id="accessText">The API responds with the authenticated user and token. From here, the token accompanies every future request to prove who is making it.</p>
+                </div>
+                <div class="dd-body">
+                    <div class="checklist" id="checklist">
+                        <div class="check-item" data-c="client"><span class="check-mark">✓</span>Credentials packaged on the client</div>
+                        <div class="check-item" data-c="api"><span class="check-mark">✓</span>Request delivered to /api/auth/login</div>
+                        <div class="check-item" data-c="database"><span class="check-mark">✓</span>User row located in the database</div>
+                        <div class="check-item" data-c="authentication"><span class="check-mark">✓</span>Password hash verified</div>
+                        <div class="check-item" data-c="token"><span class="check-mark">✓</span>Session token issued</div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-title">
+                    <span class="terminal-dot red"></span>
+                    <span class="terminal-dot yellow"></span>
+                    <span class="terminal-dot green"></span>
+                    Authentication Console
+                </div>
+                <div id="terminalStatus">READY</div>
+            </div>
+            <div id="terminalBody" class="terminal-body">
+                <div class="terminal-line">
+                    <span class="terminal-time">--:--:--</span>
+                    <span class="terminal-info">System ready. Waiting for authentication request...</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+<script src="/static/main.js"></script>
+</body>
+</html>
