@@ -12,7 +12,7 @@ import time
 
 
 app = FastAPI(
-    title="GTRS Authentication Architecture",
+    title="LOGIN Authentication Architecture",
     version="1.0.0"
 )
 
