@@ -1,4 +1,4 @@
-# GTRS Authentication Architecture
+# LOGIN Authentication Architecture
 
 A visual and interactive demonstration of a modern authentication flow using **FastAPI, SQLite, HTML, CSS and JavaScript**.
 
