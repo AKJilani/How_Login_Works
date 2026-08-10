@@ -10,6 +10,10 @@
 <body>
 
 <div class="app">
+
+    <!-- =====================================================
+         LEFT LOGIN PANEL
+    ====================================================== -->
     <aside class="login-panel">
 
         <div class="brand">
@@ -55,6 +59,10 @@
 
     </aside>
 
+
+    <!-- =====================================================
+         MAIN ARCHITECTURE (single viewport, no page scroll)
+    ====================================================== -->
     <main class="architecture">
 
         <header class="architecture-header">
@@ -62,12 +70,20 @@
                 <div class="header-badge"><span class="live-dot"></span>LIVE AUTHENTICATION ARCHITECTURE</div>
                 <h1>How Authentication Works — Step by Step</h1>
             </div>
-            <div class="request-status">
-                <div class="status-label">REQUEST</div>
-                <div id="requestStatus">IDLE</div>
+            <div class="header-controls">
+                <button class="pause-button" id="pauseButton" type="button" disabled>
+                    <span id="pauseButtonText">Pause</span>
+                </button>
+                <div class="request-status">
+                    <div class="status-label">REQUEST</div>
+                    <div id="requestStatus">IDLE</div>
+                </div>
             </div>
         </header>
 
+        <!-- =================================================
+             HORIZONTAL STEPPER
+        ================================================== -->
         <section class="stepper" id="stepper">
 
             <div class="stepper-line">
@@ -111,10 +127,22 @@
                 <span class="step-status">WAITING</span>
             </button>
 
+            <button class="step" id="nodeTokenUsage" data-stage="tokenusage" type="button">
+                <span class="step-icon">07</span>
+                <span class="step-label">Token in Action</span>
+                <span class="step-status">WAITING</span>
+            </button>
+
         </section>
 
+        <!-- =================================================
+             DEEP-DIVE PANEL — shows the internal work of
+             whichever step is currently active
+        ================================================== -->
         <section class="deepdive" id="deepdive">
 
+            <!-- BRIEFING — shown BEFORE every step's internals,
+                 recaps what just finished and previews what's next -->
             <div class="dd-briefing" id="ddBriefing">
                 <div class="brief-recap" id="briefRecap"></div>
                 <div class="brief-arrow">↓</div>
@@ -141,7 +169,7 @@
             <!-- 01 CLIENT -->
             <div class="dd-view" data-view="client">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 01</span>
+                    <span class="dd-tag">STEP 01 OF 07</span>
                     <h2>The browser packages your credentials</h2>
                     <p>Before anything is sent, the form data is collected and serialized into a JSON body. The password is masked on screen but travels as plain text inside the HTTPS-encrypted request body — encryption in transit, not storage.</p>
                 </div>
@@ -161,7 +189,7 @@
             <!-- 02 API -->
             <div class="dd-view" data-view="api">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 02</span>
+                    <span class="dd-tag">STEP 02 OF 07</span>
                     <h2>Request travels to the API endpoint</h2>
                     <p>A single HTTP POST carries the payload from client to server. Nothing is validated yet — the API layer's only job here is to receive and route the request into the login handler.</p>
                 </div>
@@ -188,7 +216,7 @@
             <!-- 03 DATABASE -->
             <div class="dd-view" data-view="database">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 03</span>
+                    <span class="dd-tag">STEP 03 OF 07</span>
                     <h2>Server looks the username up in the database</h2>
                     <p>The API runs one query against the <code>users</code> table, filtering by username only. Notice the password is never part of this query — it is checked separately, after the row is found.</p>
                 </div>
@@ -220,7 +248,7 @@ WHERE username = ?</pre>
             <!-- 04 AUTH -->
             <div class="dd-view" data-view="authentication">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 04</span>
+                    <span class="dd-tag">STEP 04 OF 07</span>
                     <h2>The submitted password is hashed and compared</h2>
                     <p>Your typed password is run through SHA-256 to produce a fixed-length hash. That hash is compared byte-for-byte with the hash stored in the database — the plain password itself is never stored or compared directly.</p>
                 </div>
@@ -249,7 +277,7 @@ WHERE username = ?</pre>
             <!-- 05 TOKEN -->
             <div class="dd-view" data-view="token">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 05</span>
+                    <span class="dd-tag">STEP 05 OF 07</span>
                     <h2>A random session token is generated</h2>
                     <p>Once the password matches, the server generates 48 cryptographically random bytes and encodes them as a URL-safe token. This token — not the password — is what proves identity on every future request.</p>
                 </div>
@@ -271,7 +299,7 @@ WHERE username = ?</pre>
             <!-- 06 ACCESS -->
             <div class="dd-view" data-view="access">
                 <div class="dd-head">
-                    <span class="dd-tag">STEP 06</span>
+                    <span class="dd-tag">STEP 06 OF 07</span>
                     <h2 id="accessTitle">Access granted</h2>
                     <p id="accessText">The API responds with the authenticated user and token. From here, the token accompanies every future request to prove who is making it.</p>
                 </div>
@@ -286,8 +314,58 @@ WHERE username = ?</pre>
                 </div>
             </div>
 
+            <!-- 07 TOKEN IN ACTION -->
+            <div class="dd-view" data-view="tokenusage">
+                <div class="dd-head">
+                    <span class="dd-tag">STEP 07 OF 07</span>
+                    <h2>What happens to the token afterwards</h2>
+                    <p>The token doesn't just sit there — it's what every future request uses to prove who you are, instead of sending the password again.</p>
+                </div>
+                <div class="part-chips" id="partsTokenUsage">
+                    <div class="part-chip" data-p="0"><span class="part-num">1</span>Authorized request</div>
+                    <div class="part-chip" data-p="1"><span class="part-num">2</span>Token vs password</div>
+                    <div class="part-chip" data-p="2"><span class="part-num">3</span>Request without a token</div>
+                </div>
+                <div class="part-note" id="noteTokenUsage">Waiting to start…</div>
+                <div class="dd-body dd-body-split">
+                    <div class="request-demo">
+                        <div class="request-demo-head" id="reqDemoHead">GET /api/profile</div>
+                        <div class="code-block">
+                            <div class="code-block-head">Request headers</div>
+                            <pre id="reqDemoHeaders">Authorization: Bearer …</pre>
+                        </div>
+                        <div class="code-block">
+                            <div class="code-block-head">Server response</div>
+                            <pre id="reqDemoResponse">waiting…</pre>
+                        </div>
+                    </div>
+                    <div class="compare-cards" id="compareCards">
+                        <div class="compare-card">
+                            <div class="compare-card-title">Random, not derived</div>
+                            <div class="compare-card-text">The token is 48 random bytes — it isn't computed from your password, so it can't be reversed back into it.</div>
+                        </div>
+                        <div class="compare-card">
+                            <div class="compare-card-title">Can be revoked</div>
+                            <div class="compare-card-text">A password change or logout can invalidate the token immediately, without touching the stored password hash.</div>
+                        </div>
+                        <div class="compare-card">
+                            <div class="compare-card-title">Useless without HTTPS interception</div>
+                            <div class="compare-card-text">Encrypted in transit, so a network eavesdropper only ever sees ciphertext, never the raw token or password.</div>
+                        </div>
+                        <div class="compare-card">
+                            <div class="compare-card-title">Meaningless if guessed</div>
+                            <div class="compare-card-text">With 48 random bytes of entropy, brute-forcing a valid token is computationally out of reach.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dd-result" id="tokenUsageResult"></div>
+            </div>
+
         </section>
 
+        <!-- =================================================
+             TERMINAL — internal scroll only, page never scrolls
+        ================================================== -->
         <section class="terminal">
             <div class="terminal-header">
                 <div class="terminal-title">

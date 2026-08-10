@@ -1,3 +1,7 @@
+/* =========================================================
+   RESET
+========================================================= */
+
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html, body { width: 100%; height: 100%; }
@@ -9,14 +13,20 @@ body {
         radial-gradient(circle at 15% 90%, rgba(141, 76, 255, 0.08), transparent 35%),
         #04060c;
     color: #e8edf8;
-    overflow: hidden; 
+    overflow: hidden; /* page itself never scrolls */
 }
 
 code { font-family: Consolas, monospace; }
 
+/* =========================================================
+   APP SHELL
+========================================================= */
 
 .app { width: 100vw; height: 100vh; display: flex; }
 
+/* =========================================================
+   LOGIN PANEL
+========================================================= */
 
 .login-panel {
     width: 280px;
@@ -87,6 +97,9 @@ code { font-family: Consolas, monospace; }
 .dot.success { background: #22d389; box-shadow: 0 0 8px #22d389; }
 .dot.error { background: #ff5368; box-shadow: 0 0 8px #ff5368; }
 
+/* =========================================================
+   ARCHITECTURE — grid so the whole thing fits one viewport
+========================================================= */
 
 .architecture {
     flex: 1;
@@ -103,16 +116,33 @@ code { font-family: Consolas, monospace; }
 .header-badge { color: #52d889; font-size: 10.5px; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #36dc78; box-shadow: 0 0 12px #36dc78; animation: pulse 1.5s infinite; }
 .architecture-header h1 { font-size: 22px; letter-spacing: -.4px; font-weight: 800; }
+
+.header-controls { display: flex; align-items: center; gap: 14px; }
+
+.pause-button {
+    height: 34px; padding: 0 16px; border-radius: 8px;
+    border: 1px solid #2a3c63; background: #0d1730;
+    color: #a9bada;
+    font-size: 11.5px; font-weight: 700; cursor: pointer;
+    transition: .25s;
+}
+.pause-button:hover:not(:disabled) { border-color: #3f7cff; color: #cfe0ff; }
+.pause-button:disabled { opacity: .4; cursor: not-allowed; }
+.pause-button.is-paused { border-color: #e6b954; color: #ffd889; background: #26200d; }
+
 .request-status { min-width: 110px; text-align: right; }
 .status-label { color: #596984; font-size: 9.5px; font-weight: 800; letter-spacing: 1px; }
 #requestStatus { color: #6e7c98; font-size: 12.5px; font-weight: 800; margin-top: 4px; }
 
+/* =========================================================
+   HORIZONTAL STEPPER
+========================================================= */
 
 .stepper {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
 }
 
 .stepper-line {
@@ -166,6 +196,10 @@ code { font-family: Consolas, monospace; }
 .step.error .step-icon { background: #2a0f14; color: #ff8a95; }
 .step.error .step-status { color: #ff5868; }
 
+/* =========================================================
+   DEEP-DIVE PANEL
+========================================================= */
+
 .deepdive {
     position: relative;
     border: 1px solid #17253e;
@@ -186,6 +220,10 @@ code { font-family: Consolas, monospace; }
     overflow-y: auto;
 }
 .dd-view.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+/* =========================================================
+   BRIEFING OVERLAY — recap + preview, shown before each step
+========================================================= */
 
 .dd-briefing {
     position: absolute; inset: 0;
@@ -231,6 +269,10 @@ code { font-family: Consolas, monospace; }
 
 @keyframes briefPulse { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
 
+/* =========================================================
+   PART CHIPS — marks progress within a single step
+========================================================= */
+
 .part-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .part-chip {
     display: flex; align-items: center; gap: 7px;
@@ -261,6 +303,27 @@ code { font-family: Consolas, monospace; }
 }
 .part-note.show { opacity: 1; transform: translateY(0); }
 
+/* =========================================================
+   TOKEN IN ACTION — request demo + comparison cards
+========================================================= */
+
+.request-demo { display: flex; flex-direction: column; gap: 10px; }
+.request-demo-head {
+    font-family: Consolas, monospace; font-size: 12px; font-weight: 700;
+    color: #cfe0ff; background: #0e1a30; border: 1px solid #223256;
+    padding: 8px 12px; border-radius: 8px;
+}
+
+.compare-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; }
+.compare-card {
+    border: 1px solid #172641; border-radius: 10px; background: #050b17;
+    padding: 12px 13px;
+    opacity: .5; transition: opacity .4s, border-color .4s;
+}
+.compare-card.lit { opacity: 1; border-color: #2a4a8a; }
+.compare-card-title { font-size: 11.5px; font-weight: 800; color: #cfe0ff; margin-bottom: 5px; }
+.compare-card-text { font-size: 10.5px; line-height: 1.55; color: #6c7ea0; }
+
 .dd-idle { margin: auto; text-align: center; max-width: 480px; }
 .dd-idle-icon { font-size: 30px; color: #3f7cff; margin-bottom: 10px; }
 .dd-idle-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
@@ -287,7 +350,7 @@ code { font-family: Consolas, monospace; }
 .wire-anim { display: flex; align-items: center; gap: 10px; height: 100%; }
 .wire-node { font-size: 10px; font-weight: 800; color: #8fa3c9; background: #0e1a30; border: 1px solid #223256; padding: 8px 10px; border-radius: 8px; }
 .wire-track { flex: 1; height: 2px; background: #1c3155; position: relative; }
-.wire-dot { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #4c8dff; box-shadow: 0 0 10px #4c8dff; animation: wireTravel 2.6s ease-in-out infinite; }
+.wire-dot { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #4c8dff; box-shadow: 0 0 10px #4c8dff; animation: wireTravel 3.6s ease-in-out infinite; }
 
 .table-scan { border: 1px solid #172641; border-radius: 10px; overflow: hidden; font-size: 11px; }
 .table-scan-head, .table-scan-row { display: grid; grid-template-columns: 1fr 2fr 1fr; padding: 8px 12px; }
@@ -322,6 +385,9 @@ code { font-family: Consolas, monospace; }
 .check-item.done { opacity: 1; color: #cfe0ff; border-color: #1e6b46; }
 .check-mark { width: 18px; height: 18px; border-radius: 50%; background: #10331f; color: #22d389; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
 
+/* =========================================================
+   TERMINAL
+========================================================= */
 
 .terminal { border: 1px solid #17243a; border-radius: 12px; overflow: hidden; background: #030812; }
 .terminal-header { height: 32px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; background: #091120; border-bottom: 1px solid #17243a; }
@@ -339,17 +405,26 @@ code { font-family: Consolas, monospace; }
 .terminal-warning { color: #e6b954; }
 .terminal-info { color: #6e83a4; }
 
+/* =========================================================
+   ANIMATIONS
+========================================================= */
 
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.8); } }
 @keyframes wireTravel { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
 @keyframes typedCursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .typing-cursor { display: inline-block; width: 6px; background: #55a1ff; animation: typedCursor .8s infinite; margin-left: 2px; }
 
+/* =========================================================
+   SCROLLBAR
+========================================================= */
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: #040914; }
 ::-webkit-scrollbar-thumb { background: #1c2b47; border-radius: 10px; }
 
+/* =========================================================
+   RESPONSIVE — small screens fall back to scrolling
+========================================================= */
 
 @media (max-width: 980px) {
     body { overflow: auto; }
@@ -360,5 +435,8 @@ code { font-family: Consolas, monospace; }
     .stepper-line, .stepper-packet { display: none; }
     .deepdive { min-height: 320px; }
     .dd-body-split { grid-template-columns: 1fr; }
+    .compare-cards { grid-template-columns: 1fr; }
+    .architecture-header { flex-wrap: wrap; }
+    .header-controls { width: 100%; justify-content: space-between; }
     .terminal-body { height: 120px; }
 }
